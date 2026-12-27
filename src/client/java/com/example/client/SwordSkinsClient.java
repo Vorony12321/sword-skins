@@ -1,44 +1,43 @@
 package com.example.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
 
 public class SwordSkinsClient implements ClientModInitializer {
-    public static Identifier selectedModel = null;
-    private static KeyBinding openMenuKey;
+    public static ResourceLocation selectedModel = null;
+    private static KeyMapping openMenuKey;
 
     @Override
     public void onInitializeClient() {
-        openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+        openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.sword-skins.open_menu",
-                InputUtil.Type.KEYSYM,
+                InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_0,
                 "category.sword-skins"
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (openMenuKey.wasPressed()) {
+            while (openMenuKey.consumeClick()) {
                 client.setScreen(new SkinMenuScreen());
             }
             if (client.player != null) {
                 ItemStack mainHand = client.player.getMainHandStack();
-                if (mainHand.isOf(Items.DIAMOND_SWORD)) {
+                if (mainHand.is(Items.DIAMOND_SWORD)) {
                     if (selectedModel != null) {
-                        mainHand.set(DataComponentTypes.ITEM_MODEL, selectedModel);
+                        mainHand.set(DataComponents.ITEM_MODEL, selectedModel);
                     } else {
-                        mainHand.remove(DataComponentTypes.ITEM_MODEL);
+                        mainHand.remove(DataComponents.ITEM_MODEL);
                     }
                 }
             }
@@ -47,7 +46,7 @@ public class SwordSkinsClient implements ClientModInitializer {
 
     public static class SkinMenuScreen extends Screen {
         protected SkinMenuScreen() {
-            super(Text.literal("Выбор скина меча"));
+            super(Component.literal("Выбор скина меча"));
         }
 
         @Override
@@ -55,25 +54,25 @@ public class SwordSkinsClient implements ClientModInitializer {
             int centerX = this.width / 2 - 100;
             int startY = this.height / 2 - 60;
 
-            this.addDrawableChild(ButtonWidget.builder(Text.literal("Обычный алмазный меч"), button -> {
+            this.addRenderableWidget(Button.builder(Component.literal("Обычный алмазный меч"), button -> {
                 selectedModel = null;
-                this.close();
-            }).dimensions(centerX, startY, 200, 20).build());
+                this.onClose();
+            }).bounds(centerX, startY, 200, 20).build());
 
-            this.addDrawableChild(ButtonWidget.builder(Text.literal("Курочка KFC"), button -> {
-                selectedModel = Identifier.of("minecraft", "cooked_chicken");
-                this.close();
-            }).dimensions(centerX, startY + 25, 200, 20).build());
+            this.addRenderableWidget(Button.builder(Component.literal("Курочка KFC"), button -> {
+                selectedModel = ResourceLocation.withDefaultNamespace("cooked_chicken");
+                this.onClose();
+            }).bounds(centerX, startY + 25, 200, 20).build());
 
-            this.addDrawableChild(ButtonWidget.builder(Text.literal("Золотой банан (Морковь)"), button -> {
-                selectedModel = Identifier.of("minecraft", "golden_carrot");
-                this.close();
-            }).dimensions(centerX, startY + 50, 200, 20).build());
+            this.addRenderableWidget(Button.builder(Component.literal("Золотой банан (Морковь)"), button -> {
+                selectedModel = ResourceLocation.withDefaultNamespace("golden_carrot");
+                this.onClose();
+            }).bounds(centerX, startY + 50, 200, 20).build());
 
-            this.addDrawableChild(ButtonWidget.builder(Text.literal("Палка-копалка"), button -> {
-                selectedModel = Identifier.of("minecraft", "blaze_rod");
-                this.close();
-            }).dimensions(centerX, startY + 75, 200, 20).build());
+            this.addRenderableWidget(Button.builder(Component.literal("Палка-копалка"), button -> {
+                selectedModel = ResourceLocation.withDefaultNamespace("blaze_rod");
+                this.onClose();
+            }).bounds(centerX, startY + 75, 200, 20).build());
         }
     }
 }
