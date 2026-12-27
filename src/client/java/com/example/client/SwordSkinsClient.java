@@ -9,13 +9,13 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
 
 public class SwordSkinsClient implements ClientModInitializer {
-    public static ResourceLocation selectedModel = null;
+    public static Identifier selectedModel = null;
     private static KeyMapping openMenuKey;
 
     @Override
@@ -24,7 +24,7 @@ public class SwordSkinsClient implements ClientModInitializer {
                 "key.sword-skins.open_menu",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_0,
-                "category.sword-skins"
+                KeyMapping.Category.MISC
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -32,7 +32,7 @@ public class SwordSkinsClient implements ClientModInitializer {
                 client.setScreen(new SkinMenuScreen());
             }
             if (client.player != null) {
-                ItemStack mainHand = client.player.getMainHandStack();
+                ItemStack mainHand = client.player.getMainHandItem();
                 if (mainHand.is(Items.DIAMOND_SWORD)) {
                     if (selectedModel != null) {
                         mainHand.set(DataComponents.ITEM_MODEL, selectedModel);
@@ -60,17 +60,17 @@ public class SwordSkinsClient implements ClientModInitializer {
             }).bounds(centerX, startY, 200, 20).build());
 
             this.addRenderableWidget(Button.builder(Component.literal("Курочка KFC"), button -> {
-                selectedModel = ResourceLocation.withDefaultNamespace("cooked_chicken");
+                selectedModel = Identifier.withDefaultNamespace("cooked_chicken");
                 this.onClose();
             }).bounds(centerX, startY + 25, 200, 20).build());
 
             this.addRenderableWidget(Button.builder(Component.literal("Золотой банан (Морковь)"), button -> {
-                selectedModel = ResourceLocation.withDefaultNamespace("golden_carrot");
+                selectedModel = Identifier.withDefaultNamespace("golden_carrot");
                 this.onClose();
             }).bounds(centerX, startY + 50, 200, 20).build());
 
             this.addRenderableWidget(Button.builder(Component.literal("Палка-копалка"), button -> {
-                selectedModel = ResourceLocation.withDefaultNamespace("blaze_rod");
+                selectedModel = Identifier.withDefaultNamespace("blaze_rod");
                 this.onClose();
             }).bounds(centerX, startY + 75, 200, 20).build());
         }
